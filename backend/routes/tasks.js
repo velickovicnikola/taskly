@@ -54,7 +54,8 @@ router.get('/', async (req, res) => {
   try {
     // board_id comes from the task's list (null for tasks that are not on a board)
     const result = await pool.query(
-      `SELECT t.*, l.board_id
+      `SELECT t.*, l.board_id,
+         (SELECT COUNT(*)::int FROM attachments a WHERE a.task_id = t.id) AS attachment_count
        FROM tasks t
        LEFT JOIN lists l ON t.list_id = l.id
        WHERE ${conditions.join(' AND ')}

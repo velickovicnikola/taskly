@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api';
 import { TASK_COLORS } from '../colors';
+import Attachments from './Attachments';
 
 export default function TaskModal({ task, onClose, onChanged }) {
   const [title, setTitle] = useState(task.title);
@@ -390,6 +391,11 @@ export default function TaskModal({ task, onClose, onChanged }) {
             />
             <span>Move this task to Done automatically when all checklist items are completed</span>
           </label>
+        </div>
+                {/* Attachments */}
+        <div>
+          <label className="block text-sm font-medium text-slate-600 mb-2">Attachments</label>
+          <Attachments taskId={task.id} onChanged={onChanged} />
         </div>
                 {/* Delete task */}
         <div className="border-t border-slate-200 pt-4 flex justify-end">

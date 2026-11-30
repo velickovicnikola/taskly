@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from '../api';
 import Navbar from '../components/Navbar';
+import TaskModal from '../components/TaskModal';
+import Attachments from '../components/Attachments';
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const pad = (n) => String(n).padStart(2, '0');
@@ -14,6 +16,7 @@ export default function Calendar() {
   const [selected, setSelected] = useState(todayKey());
   const [tasks, setTasks] = useState([]);
   const [title, setTitle] = useState('');
+  const [openTask, setOpenTask] = useState(null);
   const [error, setError] = useState(null);
 
   const load = useCallback(async () => {
@@ -109,6 +112,9 @@ export default function Calendar() {
   return (
     <div className="min-h-screen bg-slate-100">
       <Navbar />
+      {openTask && (
+        <TaskModal task={openTask} onClose={() => setOpenTask(null)} onChanged={load} />
+      )}
       <div className="max-w-5xl mx-auto p-6 space-y-4">
         {error && (
           <div className="rounded-lg bg-red-50 text-red-700 text-sm px-4 py-2">{error}</div>
@@ -180,6 +186,7 @@ export default function Calendar() {
                         key={task.id}
                         className={`text-[10px] leading-tight rounded px-1 py-0.5 truncate ${chipClass(task)}`}
                       >
+                        {task.attachment_count > 0 && '📎 '}
                         {task.title}
                       </span>
                     ))}
@@ -200,28 +207,42 @@ export default function Calendar() {
               <p className="text-sm text-slate-400">No tasks due on this day.</p>
             ) : (
               <ul className="divide-y divide-slate-100">
-                {selectedTasks.map((task) => (
-                  <li key={task.id} className="flex items-center gap-2 py-2">
-                    <input
-                      type="checkbox"
-                      checked={task.status === 'completed'}
-                      onChange={() => toggleTask(task)}
-                      className="h-4 w-4 accent-emerald-600"
-                    />
-                    <span
-                      className={`flex-1 text-sm ${
-                        task.status === 'completed' ? 'line-through text-slate-400' : 'text-slate-700'
-                      }`}
-                    >
-                      {task.title}
-                    </span>
-                    <button
-                      onClick={() => deleteTask(task)}
-                      className="text-slate-300 hover:text-red-500 text-lg leading-none"
-                      title="Delete task"
-                    >
-                      &times;
-                    </button>
+                                {selectedTasks.map((task) => (
+                  <li key={task.id} className="py-2 space-y-2">
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        checked={task.status === 'completed'}
+                        onChange={() => toggleTask(task)}
+                        className="h-4 w-4 accent-emerald-600"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setOpenTask(task)}
+                        className={`flex-1 min-w-0 text-left text-sm break-words hover:text-emerald-600 ${
+                          task.status === 'completed' ? 'line-through text-slate-400' : 'text-slate-700'
+                        }`}
+                      >
+                        {task.title}
+                      </button>
+                      <button
+                        onClick={() => deleteTask(task)}
+                        className="text-slate-300 hover:text-red-500 text-lg leading-none"
+                        title="Delete task"
+                      >
+                        &times;
+                      </button>
+                    </div>
+                    {task.attachment_count > 0 && (
+                      <div className="pl-6">
+                        {/* The key reloads the list when the number of files changes */}
+                        <Attachments
+                          key={`${task.id}-${task.attachment_count}`}
+                          taskId={task.id}
+                          readOnly
+                        />
+                      </div>
+                    )}
                   </li>
                 ))}
               </ul>

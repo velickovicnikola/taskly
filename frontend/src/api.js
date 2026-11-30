@@ -10,23 +10,46 @@ export const setUnauthorizedHandler = (handler) => {
   onUnauthorized = handler;
 };
 
-export async function api(path, { method = 'GET', body } = {}) {
-  const headers = { 'Content-Type': 'application/json' };
+// Shared by all requests: adds the token and handles errors
+async function request(path, { method = 'GET', headers = {}, body } = {}) {
   const token = getToken();
   if (token) headers.Authorization = `Bearer ${token}`;
 
-  const res = await fetch(`/api${path}`, {
-    method,
-    headers,
-    body: body ? JSON.stringify(body) : undefined,
-  });
+  const res = await fetch(`/api${path}`, { method, headers, body });
 
-  const data = await res.json().catch(() => ({}));
-    // Ignore failed logins and late responses that belong to an older token
+  // Ignore failed logins and late responses that belong to an older token
   if (res.status === 401 && path !== '/auth/login' && token && token === getToken()) {
     clearToken();
     onUnauthorized();
   }
-  if (!res.ok) throw new Error(data.message || 'Something went wrong');
-  return data;
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.message || 'Something went wrong');
+  }
+  return res;
+}
+
+export async function api(path, { method = 'GET', body } = {}) {
+  const res = await request(path, {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  return res.json().catch(() => ({}));
+}
+
+// Sends one file as the request body
+export async function apiUpload(path, file) {
+  const res = await request(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/octet-stream' },
+    body: file,
+  });
+  return res.json();
+}
+
+// Downloads a file
+export async function apiBlob(path) {
+  const res = await request(path);
+  return res.blob();
 }
