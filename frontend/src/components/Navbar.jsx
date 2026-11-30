@@ -31,6 +31,12 @@ export default function Navbar() {
     if (next) checkReminders();
   }
 
+  function handleLogout() {
+    if (window.confirm('Are you sure you want to log out?')) {
+      dispatch(logoutUser());
+    }
+  }
+
   const linkClass = ({ isActive }) =>
     `text-sm font-medium ${isActive ? 'text-emerald-600' : 'text-slate-500 hover:text-slate-800'}`;
 
@@ -84,7 +90,7 @@ export default function Navbar() {
           )}
           <span className="text-sm text-slate-500">{user?.name}</span>
           <button
-            onClick={() => dispatch(logoutUser())}
+            onClick={handleLogout}
             className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-50"
           >
             Log out
