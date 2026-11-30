@@ -174,6 +174,18 @@ export default function TaskModal({ task, onClose, onChanged }) {
 
   const deleteItem = (item) => run(() => api(`/checklist/${item.id}`, { method: 'DELETE' }));
 
+  async function handleDeleteTask() {
+    if (!window.confirm(`Delete task "${savedTitle}"? This cannot be undone.`)) return;
+
+    try {
+      await api(`/tasks/${task.id}`, { method: 'DELETE' });
+      onChanged();
+      onClose();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
   const doneCount = items.filter((i) => i.done).length;
   const percent = items.length ? Math.round((doneCount / items.length) * 100) : 0;
 
@@ -378,6 +390,16 @@ export default function TaskModal({ task, onClose, onChanged }) {
             />
             <span>Move this task to Done automatically when all checklist items are completed</span>
           </label>
+        </div>
+                {/* Delete task */}
+        <div className="border-t border-slate-200 pt-4 flex justify-end">
+          <button
+            type="button"
+            onClick={handleDeleteTask}
+            className="rounded-lg border border-red-300 text-red-600 px-3 py-2 text-sm font-medium hover:bg-red-50"
+          >
+            Delete task
+          </button>
         </div>
       </div>
     </div>
