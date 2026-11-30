@@ -1,21 +1,46 @@
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
 import Navbar from '../components/Navbar';
-import { getTheme, setTheme } from '../theme';
+import { COLOR_GROUPS, getTheme, previewColors, setTheme } from '../theme';
 
-const THEMES = [
-  { value: 'light', label: 'Light', description: 'Bright background' },
-  { value: 'dark', label: 'Dark', description: 'Easier on the eyes at night' },
-  { value: 'system', label: 'System', description: 'Follow your device setting' },
+const BASIC = [
+  { id: 'light', label: 'Light', description: 'Bright background', colors: ['#f1f5f9', '#ffffff', '#059669'] },
+  { id: 'dark', label: 'Dark', description: 'Easier on the eyes at night', colors: ['#0f172a', '#1e293b', '#059669'] },
+  { id: 'system', label: 'System', description: 'Follow your device setting', colors: null },
 ];
+
+function ThemeTile({ active, onClick, title, subtitle, colors }) {
+  return (
+    <button
+      onClick={onClick}
+      className={`text-left rounded-xl border-2 p-3 ${
+        active ? 'border-emerald-500 bg-emerald-50' : 'border-slate-200 hover:bg-slate-50'
+      }`}
+    >
+      {colors && (
+        <span className="flex gap-1 mb-2">
+          {colors.map((color, index) => (
+            <span
+              key={index}
+              className="h-5 w-5 rounded-full border border-black/10"
+              style={{ backgroundColor: color }}
+            />
+          ))}
+        </span>
+      )}
+      <span className="block text-sm font-medium text-slate-800">{title}</span>
+      {subtitle && <span className="block text-xs text-slate-500">{subtitle}</span>}
+    </button>
+  );
+}
 
 export default function Settings() {
   const user = useSelector((state) => state.auth.user);
   const [theme, setThemeState] = useState(getTheme());
 
-  function choose(value) {
-    setTheme(value);
-    setThemeState(value);
+  function choose(id) {
+    setTheme(id);
+    setThemeState(id);
   }
 
   return (
@@ -29,20 +54,38 @@ export default function Settings() {
           <p className="text-sm text-slate-500 mb-4">
             Choose how Taskly looks. This is remembered in this browser.
           </p>
-          <div className="grid sm:grid-cols-3 gap-3">
-            {THEMES.map((option) => (
-              <button
-                key={option.value}
-                onClick={() => choose(option.value)}
-                className={`text-left rounded-xl border-2 p-4 ${
-                  theme === option.value
-                    ? 'border-emerald-500 bg-emerald-50'
-                    : 'border-slate-200 hover:bg-slate-50'
-                }`}
-              >
-                <span className="block font-medium text-slate-800">{option.label}</span>
-                <span className="block text-xs text-slate-500 mt-0.5">{option.description}</span>
-              </button>
+
+          <div className="grid sm:grid-cols-3 gap-3 mb-6">
+            {BASIC.map((option) => (
+              <ThemeTile
+                key={option.id}
+                active={theme === option.id}
+                onClick={() => choose(option.id)}
+                title={option.label}
+                subtitle={option.description}
+                colors={option.colors}
+              />
+            ))}
+          </div>
+
+          <h3 className="text-sm font-semibold text-slate-700 mb-3">Color themes</h3>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {COLOR_GROUPS.map((group) => (
+              <div key={group.key} className="rounded-xl border border-slate-200 p-3">
+                <p className="text-sm font-semibold text-slate-700 mb-2">{group.label}</p>
+                <div className="grid grid-cols-2 gap-2">
+                  {group.themes.map((t) => (
+                    <ThemeTile
+                      key={t.id}
+                      active={theme === t.id}
+                      onClick={() => choose(t.id)}
+                      title={t.variant}
+                      subtitle={t.note}
+                      colors={previewColors(t)}
+                    />
+                  ))}
+                </div>
+              </div>
             ))}
           </div>
         </section>

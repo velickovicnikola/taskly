@@ -1,13 +1,76 @@
 @import "tailwindcss";
 
 /*
-  Dark theme: the app is styled with Tailwind's light palette, so instead of adding
-  dark: classes everywhere, the palette colors are remapped while <html> has the "dark" class.
+  Themes. The app is styled with Tailwind's light palette, so a theme works by remapping
+  palette colors with CSS variables, instead of adding dark: classes everywhere.
+  src/theme.js sets these attributes and variables on <html>:
+    data-theme  = theme id          data-mode = "light" | "dark"
+    data-gen    = present for the colored themes, which also get
+    --h --s (background hue/saturation), --d (page lightness, dark themes only),
+    --ah --asat --al (accent hue/saturation/lightness)
 */
-html.dark {
-  color-scheme: dark;
 
-  /* slate scale: page, surfaces, borders and text */
+/* ---------- Colored themes: light ---------- */
+html[data-gen][data-mode='light'] {
+  color-scheme: light;
+
+  --color-slate-50: hsl(var(--h) calc(var(--s) * 0.8) 97%);
+  --color-slate-100: hsl(var(--h) var(--s) 94%);
+  --color-slate-200: hsl(var(--h) calc(var(--s) * 0.9) 88%);
+  --color-slate-300: hsl(var(--h) calc(var(--s) * 0.8) 80%);
+  --color-slate-400: hsl(var(--h) calc(var(--s) * 0.5) 58%);
+  --color-slate-500: hsl(var(--h) calc(var(--s) * 0.45) 42%);
+  --color-slate-600: hsl(var(--h) calc(var(--s) * 0.45) 32%);
+  --color-slate-700: hsl(var(--h) calc(var(--s) * 0.5) 23%);
+  --color-slate-800: hsl(var(--h) calc(var(--s) * 0.5) 15%);
+  --color-slate-900: hsl(var(--h) calc(var(--s) * 0.5) 10%);
+
+  --color-emerald-50: hsl(var(--ah) calc(var(--asat) * 0.8) 95%);
+  --color-emerald-100: hsl(var(--ah) calc(var(--asat) * 0.7) 89%);
+  --color-emerald-500: hsl(var(--ah) var(--asat) 48%);
+  --color-emerald-600: hsl(var(--ah) var(--asat) var(--al));
+  --color-emerald-700: hsl(var(--ah) var(--asat) calc(var(--al) - 8%));
+}
+
+html[data-gen][data-mode='light'] .bg-white {
+  background-color: hsl(var(--h) calc(var(--s) * 0.4) 99%);
+}
+html[data-gen][data-mode='light'] .bg-white\/70 {
+  background-color: hsl(var(--h) calc(var(--s) * 0.4) 99% / 0.7);
+}
+html[data-gen][data-mode='light'] input:not([type='checkbox']),
+html[data-gen][data-mode='light'] textarea,
+html[data-gen][data-mode='light'] select {
+  background-color: hsl(var(--h) calc(var(--s) * 0.4) 99%);
+}
+
+/* ---------- Colored themes: dark ---------- */
+html[data-gen][data-mode='dark'] {
+  --color-slate-50: hsl(var(--h) var(--s) calc(var(--d) + 14%));
+  --color-slate-100: hsl(var(--h) var(--s) var(--d));
+  --color-slate-200: hsl(var(--h) var(--s) calc(var(--d) + 11%));
+  --color-slate-300: hsl(var(--h) var(--s) calc(var(--d) + 17%));
+  --color-slate-400: hsl(var(--h) calc(var(--s) * 0.3) 46%);
+  --color-slate-500: hsl(var(--h) calc(var(--s) * 0.3) 65%);
+  --color-slate-600: hsl(var(--h) calc(var(--s) * 0.25) 82%);
+  --color-slate-700: hsl(var(--h) calc(var(--s) * 0.25) 90%);
+  --color-slate-800: hsl(var(--h) calc(var(--s) * 0.2) 95%);
+  --color-slate-900: hsl(var(--h) calc(var(--s) * 0.2) 98%);
+
+  --color-emerald-50: hsl(var(--ah) calc(var(--asat) * 0.6) calc(var(--d) + 9%));
+  --color-emerald-100: hsl(var(--ah) calc(var(--asat) * 0.6) calc(var(--d) + 14%));
+  --color-emerald-500: hsl(var(--ah) var(--asat) 48%);
+  --color-emerald-600: hsl(var(--ah) var(--asat) var(--al));
+  --color-emerald-700: hsl(var(--ah) var(--asat) calc(var(--al) - 8%));
+
+  --t-surface: hsl(var(--h) var(--s) calc(var(--d) + 6%));
+  --t-field: hsl(var(--h) var(--s) var(--d));
+  --t-muted: hsl(var(--h) calc(var(--s) * 0.3) 46%);
+  --t-accent-text: hsl(var(--ah) calc(var(--asat) * 0.9) 70%);
+}
+
+/* ---------- Classic dark theme ---------- */
+html[data-theme='dark'] {
   --color-slate-50: #283548;
   --color-slate-100: #0f172a;
   --color-slate-200: #263449;
@@ -18,6 +81,19 @@ html.dark {
   --color-slate-700: #e2e8f0;
   --color-slate-800: #f1f5f9;
   --color-slate-900: #f8fafc;
+
+  --color-emerald-50: #0b3b2e;
+  --color-emerald-100: #14452f;
+
+  --t-surface: #1e293b;
+  --t-field: #0f172a;
+  --t-muted: #64748b;
+  --t-accent-text: #34d399;
+}
+
+/* ---------- Shared by every dark theme ---------- */
+html[data-mode='dark'] {
+  color-scheme: dark;
 
   /* tinted backgrounds (task colors, priority badges, error banners) */
   --color-red-50: #3b1717;
@@ -31,38 +107,36 @@ html.dark {
   --color-blue-100: #1e3a5f;
   --color-purple-100: #3f2a63;
   --color-pink-100: #5a2142;
-  --color-emerald-50: #0b3b2e;
-  --color-emerald-100: #14452f;
 }
 
 /* Classes that cannot simply follow the palette (white is also used for text on buttons) */
-html.dark .bg-white {
-  background-color: #1e293b;
+html[data-mode='dark'] .bg-white {
+  background-color: var(--t-surface);
 }
-html.dark .bg-white\/70 {
-  background-color: rgb(30 41 59 / 0.7);
+html[data-mode='dark'] .bg-white\/70 {
+  background-color: color-mix(in srgb, var(--t-surface) 70%, transparent);
 }
-html.dark .text-slate-300 {
-  color: #64748b;
+html[data-mode='dark'] .text-slate-300 {
+  color: var(--t-muted);
 }
-html.dark .text-emerald-600,
-html.dark .text-emerald-700,
-html.dark .hover\:text-emerald-600:hover {
-  color: #34d399;
+html[data-mode='dark'] .text-emerald-600,
+html[data-mode='dark'] .text-emerald-700,
+html[data-mode='dark'] .hover\:text-emerald-600:hover {
+  color: var(--t-accent-text);
 }
-html.dark .text-blue-600 {
+html[data-mode='dark'] .text-blue-600 {
   color: #60a5fa;
 }
-html.dark .hover\:text-red-500:hover {
+html[data-mode='dark'] .hover\:text-red-500:hover {
   color: #ef4444;
 }
-html.dark .ring-offset-1 {
-  --tw-ring-offset-color: #1e293b;
+html[data-mode='dark'] .ring-offset-1 {
+  --tw-ring-offset-color: var(--t-surface);
 }
 
 /* Form fields without their own background */
-html.dark input:not([type='checkbox']),
-html.dark textarea,
-html.dark select {
-  background-color: #0f172a;
+html[data-mode='dark'] input:not([type='checkbox']),
+html[data-mode='dark'] textarea,
+html[data-mode='dark'] select {
+  background-color: var(--t-field);
 }
