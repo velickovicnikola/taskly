@@ -8,6 +8,7 @@ const taskRoutes = require('./routes/tasks');
 const boardRoutes = require('./routes/boards');
 const listRoutes = require('./routes/lists');
 const checklistRoutes = require('./routes/checklist');
+const themeRoutes = require('./routes/themes');
 
 const app = express();
 // Only this frontend origin may read API responses from a browser
@@ -19,6 +20,7 @@ app.use('/api/tasks', taskRoutes);
 app.use('/api/boards', boardRoutes);
 app.use('/api/lists', listRoutes);
 app.use('/api/checklist', checklistRoutes);
+app.use('/api/themes', themeRoutes);
 
 app.get('/api/health', async (req, res) => {
   try {

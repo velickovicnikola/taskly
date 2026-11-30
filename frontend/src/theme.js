@@ -1,4 +1,8 @@
+import { contrast, luminance, mixColors } from './colorUtils';
+
 const STORAGE_KEY = 'taskly_theme';
+const CUSTOM_KEY = 'taskly_custom_theme';
+const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
 const media = window.matchMedia('(prefers-color-scheme: dark)');
 
 // Colored themes, each color has a lighter and a darker version.
@@ -101,27 +105,108 @@ export function previewColors(theme) {
   return [`hsl(${h} ${s}% ${d}%)`, `hsl(${h} ${s}% ${d + 6}%)`, `hsl(${ah} ${asat}% ${al}%)`];
 }
 
-// A theme id, or 'system' to follow the device
+// The colors of the active custom theme are cached here, so it can be applied before login/API calls
+function loadCustomCache() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(CUSTOM_KEY));
+    if (
+      saved &&
+      HEX_COLOR.test(saved.primary) &&
+      HEX_COLOR.test(saved.secondary) &&
+      HEX_COLOR.test(saved.text)
+    ) {
+      return saved;
+    }
+  } catch {
+    // no valid cache
+  }
+  return null;
+}
+
+// A theme id ('light', 'dark', 'red-lighter', 'custom:12', ...) or 'system' to follow the device
 export function getTheme() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved === 'system' || THEMES.some((t) => t.id === saved)) return saved;
+    if (saved && saved.startsWith('custom:') && loadCustomCache()) return saved;
   } catch {
     // storage not available, fall back to the default
   }
   return 'light';
 }
 
-const VARIABLES = ['--h', '--s', '--d', '--ah', '--asat', '--al'];
+const VARIABLES = [
+  '--h',
+  '--s',
+  '--d',
+  '--ah',
+  '--asat',
+  '--al',
+  '--c-page',
+  '--c-surface',
+  '--c-field',
+  '--c-text',
+  '--c-primary',
+  '--c-on-primary',
+  '--c-accent-text',
+];
+
+function resetRoot(root) {
+  VARIABLES.forEach((name) => root.style.removeProperty(name));
+  delete root.dataset.gen;
+  delete root.dataset.custom;
+}
+
+// Applies colors picked by the user: primary (buttons, links), secondary (backgrounds), text
+export function previewCustomTheme({ primary, secondary, text }) {
+  if (![primary, secondary, text].every((color) => HEX_COLOR.test(color))) return;
+
+  const root = document.documentElement;
+  resetRoot(root);
+
+  // Text darker than the background means a light theme, otherwise a dark one
+  const dark = luminance(secondary) < luminance(text);
+  const surface = mixColors(secondary, '#ffffff', dark ? 0.07 : 0.6);
+  const field = dark ? secondary : surface;
+  const onPrimary = luminance(primary) > 0.45 ? '#111827' : '#ffffff';
+
+  // Accent text sits on cards: move it toward the text color until it is readable
+  let accentText = primary;
+  for (let i = 0; i < 10 && contrast(accentText, surface) < 3.5; i++) {
+    accentText = mixColors(accentText, text, 0.15);
+  }
+
+  root.dataset.theme = 'custom';
+  root.dataset.mode = dark ? 'dark' : 'light';
+  root.dataset.custom = '';
+  root.style.setProperty('--c-page', secondary);
+  root.style.setProperty('--c-surface', surface);
+  root.style.setProperty('--c-field', field);
+  root.style.setProperty('--c-text', text);
+  root.style.setProperty('--c-primary', primary);
+  root.style.setProperty('--c-on-primary', onPrimary);
+  root.style.setProperty('--c-accent-text', accentText);
+}
 
 export function applyTheme(id) {
-  const resolved = id === 'system' ? (media.matches ? 'dark' : 'light') : id;
+  let key = id;
+
+  if (key.startsWith('custom:')) {
+    const custom = loadCustomCache();
+    if (custom) {
+      previewCustomTheme(custom);
+      return;
+    }
+    key = 'light';
+  }
+
+  const resolved = key === 'system' ? (media.matches ? 'dark' : 'light') : key;
   const theme = THEMES.find((t) => t.id === resolved) || THEMES[0];
   const root = document.documentElement;
 
+  resetRoot(root);
   root.dataset.theme = theme.id;
   root.dataset.mode = theme.mode;
-  VARIABLES.forEach((name) => root.style.removeProperty(name));
 
   if (theme.params) {
     const p = theme.params;
@@ -132,18 +217,43 @@ export function applyTheme(id) {
     root.style.setProperty('--ah', String(p.ah));
     root.style.setProperty('--asat', `${p.asat}%`);
     root.style.setProperty('--al', `${p.al}%`);
-  } else {
-    delete root.dataset.gen;
   }
 }
 
-export function setTheme(id) {
+// For custom themes pass the theme object ({ primary, secondary, text }) as the second argument
+export function setTheme(id, customTheme) {
   try {
     localStorage.setItem(STORAGE_KEY, id);
+    if (customTheme) {
+      localStorage.setItem(
+        CUSTOM_KEY,
+        JSON.stringify({
+          id: customTheme.id,
+          primary: customTheme.primary,
+          secondary: customTheme.secondary,
+          text: customTheme.text,
+        })
+      );
+    } else if (!id.startsWith('custom:')) {
+      localStorage.removeItem(CUSTOM_KEY);
+    }
   } catch {
     // storage not available, the theme just won't be remembered
   }
   applyTheme(id);
+}
+
+// Custom themes belong to the account that created them, so logging out switches back to Light
+export function resetCustomTheme() {
+  try {
+    if ((localStorage.getItem(STORAGE_KEY) || '').startsWith('custom:')) {
+      localStorage.setItem(STORAGE_KEY, 'light');
+    }
+    localStorage.removeItem(CUSTOM_KEY);
+  } catch {
+    // storage not available, ignore
+  }
+  applyTheme(getTheme());
 }
 
 // While "system" is selected, follow the device when it switches between light and dark

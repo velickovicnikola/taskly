@@ -140,3 +140,83 @@ html[data-mode='dark'] textarea,
 html[data-mode='dark'] select {
   background-color: var(--t-field);
 }
+
+/* ---------- Custom themes (colors picked by the user) ---------- */
+html[data-custom] {
+  --color-slate-50: color-mix(in srgb, var(--c-surface), var(--c-text) 6%);
+  --color-slate-100: var(--c-page);
+  --color-slate-200: color-mix(in srgb, var(--c-page), var(--c-text) 12%);
+  --color-slate-300: color-mix(in srgb, var(--c-page), var(--c-text) 20%);
+  --color-slate-400: color-mix(in srgb, var(--c-page), var(--c-text) 50%);
+  --color-slate-500: color-mix(in srgb, var(--c-page), var(--c-text) 66%);
+  --color-slate-600: color-mix(in srgb, var(--c-page), var(--c-text) 80%);
+  --color-slate-700: color-mix(in srgb, var(--c-page), var(--c-text) 92%);
+  --color-slate-800: var(--c-text);
+  --color-slate-900: var(--c-text);
+
+  --color-emerald-50: color-mix(in srgb, var(--c-surface), var(--c-primary) 12%);
+  --color-emerald-100: color-mix(in srgb, var(--c-surface), var(--c-primary) 24%);
+  --color-emerald-500: var(--c-primary);
+  --color-emerald-600: var(--c-primary);
+  --color-emerald-700: color-mix(in srgb, var(--c-primary), #000 18%);
+
+  --t-surface: var(--c-surface);
+  --t-field: var(--c-field);
+  --t-muted: color-mix(in srgb, var(--c-page), var(--c-text) 50%);
+  --t-accent-text: var(--c-accent-text);
+}
+
+html[data-custom][data-mode='light'] {
+  color-scheme: light;
+}
+
+html[data-custom] .bg-white {
+  background-color: var(--t-surface);
+}
+html[data-custom] .bg-white\/70 {
+  background-color: color-mix(in srgb, var(--t-surface) 70%, transparent);
+}
+html[data-custom] .text-slate-300 {
+  color: var(--t-muted);
+}
+html[data-custom] .text-emerald-600,
+html[data-custom] .text-emerald-700,
+html[data-custom] .hover\:text-emerald-600:hover {
+  color: var(--t-accent-text);
+}
+/* text on buttons: black or white, whichever is readable on the primary color */
+html[data-custom] .bg-emerald-600 {
+  color: var(--c-on-primary);
+}
+html[data-custom] input:not([type='checkbox']),
+html[data-custom] textarea,
+html[data-custom] select {
+  background-color: var(--t-field);
+}
+
+/* ---------- Rainbow slider in the color picker ---------- */
+.hue-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 12px;
+  border-radius: 9999px;
+  background-image: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+}
+.hue-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #fff;
+  border: 2px solid #475569;
+  cursor: pointer;
+}
+.hue-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: #fff;
+  border: 2px solid #475569;
+  cursor: pointer;
+}

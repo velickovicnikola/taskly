@@ -1,5 +1,6 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import { api, setToken, clearToken, getToken } from '../api';
+import { resetCustomTheme } from '../theme';
 
 export const login = createAsyncThunk('auth/login', async (credentials, { rejectWithValue }) => {
   try {
@@ -67,6 +68,7 @@ export const { logout, clearError } = authSlice.actions;
 
 export const logoutUser = () => (dispatch) => {
   clearToken();
+  resetCustomTheme(); // custom themes belong to the account that created them
   dispatch(logout());
 };
 
