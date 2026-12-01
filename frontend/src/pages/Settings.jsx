@@ -255,8 +255,14 @@ export default function Settings() {
             </button>
           )}
 
-          {editing && (
-            <div className="rounded-xl border border-slate-200 p-4 space-y-4">
+                    {editing && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault(); // Enter in any text field saves the theme
+                saveTheme();
+              }}
+              className="rounded-xl border border-slate-200 p-4 space-y-4"
+            >
               <div>
                 <label className="block text-sm font-medium text-slate-700 mb-1">Theme name</label>
                 <input
@@ -300,19 +306,20 @@ export default function Settings() {
 
               <div className="flex gap-2">
                 <button
-                  onClick={saveTheme}
+                  type="submit"
                   className="rounded-lg bg-emerald-600 text-white px-4 py-2 text-sm font-medium hover:bg-emerald-700"
                 >
                   {editing.id ? 'Save changes' : 'Save theme'}
                 </button>
                 <button
+                  type="button"
                   onClick={cancelEditor}
                   className="rounded-lg border border-slate-300 px-4 py-2 text-sm text-slate-600 hover:bg-slate-50"
                 >
                   Cancel
                 </button>
               </div>
-            </div>
+            </form>
           )}
         </section>
 
