@@ -10,6 +10,7 @@ import {
   getTheme,
   previewColors,
   previewCustomTheme,
+  saveActiveTheme,
   setTheme,
 } from '../theme';
 
@@ -90,6 +91,7 @@ export default function Settings() {
   function choose(id, custom) {
     setTheme(id, custom);
     setThemeState(id);
+    saveActiveTheme(id); // remembered for this account
   }
 
   function startEditor(source) {

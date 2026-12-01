@@ -1,4 +1,5 @@
 import { contrast, luminance, mixColors } from './colorUtils';
+import { api } from './api';
 
 const STORAGE_KEY = 'taskly_theme';
 const CUSTOM_KEY = 'taskly_custom_theme';
@@ -244,16 +245,22 @@ export function setTheme(id, customTheme) {
 }
 
 // Custom themes belong to the account that created them, so logging out switches back to Light
-export function resetCustomTheme() {
+// On logout the app goes back to the default theme (the account keeps its own theme on the server)
+export function resetTheme() {
   try {
-    if ((localStorage.getItem(STORAGE_KEY) || '').startsWith('custom:')) {
-      localStorage.setItem(STORAGE_KEY, 'light');
-    }
+    localStorage.removeItem(STORAGE_KEY);
     localStorage.removeItem(CUSTOM_KEY);
   } catch {
     // storage not available, ignore
   }
-  applyTheme(getTheme());
+  applyTheme('light');
+}
+
+// Remembers the chosen theme in the logged-in account (it is restored after the next login)
+export function saveActiveTheme(id) {
+  api('/themes/active', { method: 'PUT', body: { theme: id } }).catch((err) =>
+    console.error('Could not save the theme:', err.message)
+  );
 }
 
 // While "system" is selected, follow the device when it switches between light and dark

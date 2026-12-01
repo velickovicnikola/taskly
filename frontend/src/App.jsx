@@ -1,9 +1,10 @@
 import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Routes, Route, Navigate } from 'react-router-dom';
-import { getToken } from './api';
+import { api, getToken } from './api';
 import { loadUser } from './store/authSlice';
-import { checkReminders } from './reminders';
+import { checkReminders, checkDueNow } from './reminders';
+import { setTheme } from './theme';
 import ProtectedRoute from './components/ProtectedRoute';
 import Auth from './pages/Auth';
 import Dashboard from './pages/Dashboard';
@@ -20,11 +21,32 @@ function App() {
     if (getToken()) dispatch(loadUser());
   }, [dispatch]);
 
-  // Reminders: check after login, then every 30 minutes while the app is open
+  // Each account has its own theme: when someone is logged in, load the one they used last
+  useEffect(() => {
+    if (!user) return;
+
+    api('/themes/active')
+      .then(({ theme, custom }) => {
+        if (custom) {
+          setTheme(theme, {
+            id: custom.id,
+            primary: custom.primary_color,
+            secondary: custom.secondary_color,
+            text: custom.text_color,
+          });
+        } else {
+          setTheme(theme);
+        }
+      })
+      .catch((err) => console.error('Theme load failed:', err.message));
+  }, [user]);
+
+  // Reminders: a summary after login, then a check every 30 seconds for tasks due right now
   useEffect(() => {
     if (!user) return;
     checkReminders();
-    const timer = setInterval(checkReminders, 30 * 60 * 1000);
+    checkDueNow();
+    const timer = setInterval(checkDueNow, 30 * 1000);
     return () => clearInterval(timer);
   }, [user]);
 

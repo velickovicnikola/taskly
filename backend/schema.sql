@@ -65,3 +65,5 @@ CREATE TABLE IF NOT EXISTS attachments (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS attachments_task_id_idx ON attachments(task_id);
+
+ALTER TABLE users ADD COLUMN IF NOT EXISTS active_theme VARCHAR(40);

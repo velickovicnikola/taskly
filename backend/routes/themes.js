@@ -7,6 +7,8 @@ router.use(auth);
 
 const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
 const MAX_THEMES = 20;
+// Built-in themes ('light', 'dark', 'system', 'red-lighter', ...) or a custom theme ('custom:12')
+const THEME_ID = /^(light|dark|system|[a-z]+-(lighter|darker)|custom:\d+)$/;
 
 // Returns an error message, or null when the body is valid
 function validate(body) {
@@ -60,6 +62,59 @@ router.post('/', async (req, res) => {
       [req.userId, name.trim(), primary_color.toLowerCase(), secondary_color.toLowerCase(), text_color.toLowerCase()]
     );
     res.status(201).json({ theme: result.rows[0] });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
+// GET /api/themes/active (the theme this account used last)
+router.get('/active', async (req, res) => {
+  try {
+    const result = await pool.query('SELECT active_theme FROM users WHERE id = $1', [req.userId]);
+    let theme = (result.rows[0] && result.rows[0].active_theme) || 'light';
+    let custom = null;
+
+    if (theme.startsWith('custom:')) {
+      const found = await pool.query(
+        'SELECT * FROM custom_themes WHERE id = $1 AND user_id = $2',
+        [Number(theme.slice('custom:'.length)), req.userId]
+      );
+      if (found.rows.length > 0) {
+        custom = found.rows[0];
+      } else {
+        theme = 'light'; // the custom theme was deleted
+      }
+    }
+
+    res.json({ theme, custom });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
+// PUT /api/themes/active  { theme }
+router.put('/active', async (req, res) => {
+  const { theme } = req.body;
+
+  if (typeof theme !== 'string' || !THEME_ID.test(theme)) {
+    return res.status(400).json({ message: 'Invalid theme' });
+  }
+
+  try {
+    if (theme.startsWith('custom:')) {
+      const found = await pool.query(
+        'SELECT id FROM custom_themes WHERE id = $1 AND user_id = $2',
+        [Number(theme.slice('custom:'.length)), req.userId]
+      );
+      if (found.rows.length === 0) {
+        return res.status(404).json({ message: 'Theme not found' });
+      }
+    }
+
+    await pool.query('UPDATE users SET active_theme = $1 WHERE id = $2', [theme, req.userId]);
+    res.json({ theme });
   } catch (err) {
     console.error(err);
     res.status(500).json({ message: 'Server error' });
