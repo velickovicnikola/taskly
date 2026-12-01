@@ -3,6 +3,7 @@ import { api } from '../api';
 import Navbar from '../components/Navbar';
 import TaskModal from '../components/TaskModal';
 import Attachments from '../components/Attachments';
+import { TASK_COLORS } from '../colors';
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const pad = (n) => String(n).padStart(2, '0');
@@ -184,7 +185,9 @@ export default function Calendar() {
                     {dayTasks.slice(0, 2).map((task) => (
                       <span
                         key={task.id}
-                        className={`text-[10px] leading-tight rounded px-1 py-0.5 truncate ${chipClass(task)}`}
+                        className={`text-[10px] leading-tight rounded px-1 py-0.5 truncate border-l-4 ${
+                          TASK_COLORS[task.color]?.border || 'border-l-transparent'
+                        } ${chipClass(task)}`}
                       >
                         {task.attachment_count > 0 && '📎 '}
                         {task.title}
@@ -216,6 +219,12 @@ export default function Calendar() {
                         onChange={() => toggleTask(task)}
                         className="h-4 w-4 accent-emerald-600"
                       />
+                      {task.color && TASK_COLORS[task.color] && (
+                        <span
+                          className={`h-2.5 w-2.5 shrink-0 rounded-full ${TASK_COLORS[task.color].dot}`}
+                          title={task.color}
+                        />
+                      )}
                       <button
                         type="button"
                         onClick={() => setOpenTask(task)}
